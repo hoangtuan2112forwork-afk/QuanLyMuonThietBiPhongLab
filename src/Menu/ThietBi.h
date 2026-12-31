@@ -6,6 +6,7 @@
 using namespace std;
 
 class QuanLyMuonTra;
+class QuanLyThietBi;
 
 class ThietBi {
 public:
@@ -25,10 +26,15 @@ private:
 
     bool danhDauDaMuon();
     bool danhDauDaTra(bool canBaoTri);
+    // đặt lại tình trạng và số lần mượn đọc từ file, chỉ QuanLyThietBi gọi
+    bool khoiPhuc(int tinhTrangCu, int soLanMuonCu);
+    // báo thiết bị có phiếu cũ đọc từ file, chỉ QuanLyMuonTra gọi
+    bool khoiPhucPhieu(int soPhieuCu, bool chuaTra);
 
 protected:
     ThietBi(const string& ma, const string& ten, double giaTri);
     ThietBi(const ThietBi& u);
+    string tenTinhTrang() const;  // tình trạng bằng chữ, để các lớp con in ra
 
 public:
     virtual ~ThietBi() {}
@@ -57,6 +63,7 @@ public:
     friend ostream& operator<<(ostream& os, const ThietBi& tb);
     friend bool operator<(const ThietBi& a, const ThietBi& b);
     friend class QuanLyMuonTra;
+    friend class QuanLyThietBi;
 };
 
 #endif

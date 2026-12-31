@@ -1,0 +1,8 @@
+BM;BM01;Arduino Uno R3;250000;0;0;ATmega328P;14
+BM;BM01;Trùng mã;250000;0;0;ATmega328P;14
+XX;XX01;Sai loại;250000;0;0;abc;14
+BM;BM05;Giá không phải số;25abc;0;0;ATmega328P;14
+BM;BM06;Giá âm;-5;0;0;ATmega328P;14
+CB;CB05;Tình trạng sai;65000;9;0;Gia tốc;1
+CB;CB06;Thiếu cột;65000;0;0;Gia tốc
+CB;CB03;MPU6050;65000;0;0;Gia tốc;1

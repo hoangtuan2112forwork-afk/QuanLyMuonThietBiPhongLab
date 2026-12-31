@@ -12,7 +12,7 @@ public:
     CamBien(const string& ma, const string& ten, double giaTri,
             const string& kieuDo, int soLinhKien);
 
-    string loai() const override { return "Cam bien"; }
+    string loai() const override { return "Cảm biến"; }
     double tinhTienCoc() const override;
     int soNgayMuonToiDa() const override { return 14; }
     double tinhPhiKhiTra(int soNgayTre, int mucHuHong) const override;

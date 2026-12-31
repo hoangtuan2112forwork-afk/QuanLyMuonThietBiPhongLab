@@ -1,38 +1,38 @@
 #ifndef NGUOI_MUON_H
 #define NGUOI_MUON_H
 
-#include <iostream>
+#include <ostream>
 #include <string>
 
-// Sinh viên mượn thiết bị. Mỗi người mượn cùng lúc tối đa SO_THIET_BI_TOI_DA món.
+// Một sinh viên có thể mượn thiết bị.
 class NguoiMuon {
 public:
-    static const int SO_THIET_BI_TOI_DA = 3;
+    static const int SO_THIET_BI_TOI_DA = 3;   // chung cho mọi sinh viên
 
-    // Ném std::invalid_argument nếu MSSV sai định dạng, họ tên hoặc lớp để trống.
+    // Ném std::invalid_argument nếu dữ liệu sai.
     NguoiMuon(const std::string& maSV, const std::string& hoTen, const std::string& lop);
 
-    // MSSV hợp lệ khi có đúng 8 chữ số.
-    static bool maSVHopLe(const std::string& maSV);
+    static bool maSVHopLe(const std::string& maSV);   // đúng 8 chữ số
 
     const std::string& getMaSV() const;
     const std::string& getHoTen() const;
     int getSoDangMuon() const;
     bool coTheMuonThem() const;
+    void ghiFile(std::ostream& os) const;   // SV;mã;họ tên;lớp
 
     friend std::ostream& operator<<(std::ostream& os, const NguoiMuon& nm);
-
-    // Chỉ QuanLyMuonTra được thay đổi số món đang mượn.
-    friend class QuanLyMuonTra;
 
 private:
     std::string maSV_;
     std::string hoTen_;
     std::string lop_;
-    int soDangMuon_;
+    int soDangMuon_;   // luôn từ 0 đến SO_THIET_BI_TOI_DA
 
+    // Private để menu không tự đổi được số món đang mượn.
+    // Chỉ QuanLyMuonTra (lớp bạn) gọi khi lập phiếu hoặc nhận trả.
     bool tangSoDangMuon();
     bool giamSoDangMuon();
+    friend class QuanLyMuonTra;
 };
 
 #endif

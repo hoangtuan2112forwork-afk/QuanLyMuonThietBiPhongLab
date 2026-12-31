@@ -1,10 +1,10 @@
 // Phần lịch sử và quá hạn của QuanLyMuonTra (khai báo trong QuanLyMuonTra.h).
 // Con trỏ trả về trỏ vào dsPhieu_, chỉ dùng ngay, không giữ lại sau khi lập phiếu mới.
-#include "QuanLy/QuanLyMuonTra.h"
+#include "QuanLyMuonTra.h"
 
-#include "MuonTra/NguoiMuon.h"
-#include "MuonTra/PhieuMuon.h"
-#include "ThietBi/ThietBi.h"
+#include "../MuonTra/NguoiMuon.h"
+#include "../MuonTra/PhieuMuon.h"
+#include "../ThietBi/ThietBi.h"
 
 std::vector<const PhieuMuon*> QuanLyMuonTra::lichSuTheoSV(const std::string& maSV) const {
     std::vector<const PhieuMuon*> ketQua;

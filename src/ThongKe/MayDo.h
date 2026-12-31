@@ -1,7 +1,7 @@
 #ifndef MAY_DO_H
 #define MAY_DO_H
 
-#include "ThietBi.h"
+#include "../ThietBi/ThietBi.h"
 
 #include <iosfwd>
 #include <string>
