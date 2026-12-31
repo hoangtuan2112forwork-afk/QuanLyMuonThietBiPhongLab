@@ -2,17 +2,6 @@
 
 #include <stdexcept>
 
-// đổi tình trạng của thiết bị thành chữ để in ra màn hình
-static std::string tenTinhTrang(TinhTrang tt) {
-    if (tt == TinhTrang::SanSang) {
-        return "Sẵn sàng";
-    }
-    if (tt == TinhTrang::DangMuon) {
-        return "Đang mượn";
-    }
-    return "Bảo trì";
-}
-
 // tạo bo mạch mới, báo lỗi nếu vi điều khiển để trống hoặc số chân IO không dương.
 // mã, tên, giá trị đã được lớp cha ThietBi kiểm tra.
 BoMach::BoMach(const std::string& ma, const std::string& ten, double giaTri,
@@ -83,7 +72,7 @@ void BoMach::hienThi(std::ostream& os) const {
 
     os << loai() << " | " << getMa() << " | " << getTen()
        << " | " << giaTri << " đồng"
-       << " | " << tenTinhTrang(getTinhTrang())
+       << " | " << tenTinhTrang()
        << " | Vi điều khiển: " << viDieuKhien_
        << " | Số chân IO: " << soChanIO_ << "\n";
 }

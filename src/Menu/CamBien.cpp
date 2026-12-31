@@ -4,8 +4,8 @@
 CamBien::CamBien(const string& ma, const string& ten, double giaTri,
                  const string& kieuDo, int soLinhKien)
     : ThietBi(ma, ten, giaTri), kieuDo_(kieuDo), soLinhKien_(soLinhKien) {
-    if (kieuDo_.empty() || soLinhKien_ < 1) {
-        throw invalid_argument("Thong tin CamBien khong hop le");
+    if (kieuDo_.empty() || kieuDo_.find_first_of(";\r\n") != string::npos || soLinhKien_ < 1) {
+        throw invalid_argument("Kiểu đo không được để trống hay chứa dấu ; và số linh kiện phải lớn hơn 0");
     }
 }
 
@@ -24,8 +24,12 @@ double CamBien::tinhPhiKhiTra(int soNgayTre, int mucHuHong) const {
 }
 
 void CamBien::hienThi(ostream& os) const {
+    // đổi giá trị sang số nguyên để số lớn không bị in thành dạng 1.5e+06
     os << loai() << " | " << getMa() << " | " << getTen()
-       << " | " << getGiaTri() << " | " << kieuDo_ << " | " << soLinhKien_ << "\n";
+       << " | " << static_cast<long long>(getGiaTri()) << " đồng"
+       << " | " << tenTinhTrang()
+       << " | Kiểu đo: " << kieuDo_
+       << " | Số linh kiện: " << soLinhKien_ << "\n";
 }
 
 void CamBien::ghiFile(ostream& os) const {

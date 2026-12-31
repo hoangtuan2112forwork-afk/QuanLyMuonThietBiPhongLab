@@ -1,86 +1,88 @@
-#include "ThietBi.h"
+// Phần lưu và đọc file của QuanLyThietBi (khai báo trong QuanLyThietBi.h).
+// Mỗi thiết bị là một dòng gồm 8 cột, ngăn cách bằng dấu ;
+// loại;mã;tên;giá trị;tình trạng;số lần mượn;hai cột riêng của từng loại
+#include "../QuanLy/QuanLyThietBi.h"
+#include "../ThietBi/BoMach.h"
+#include "../ThongKe/MayDo.h"
+#include "../TienIch/DocFile.h"
 #include "CamBien.h"
-#include <fstream>
-#include <sstream>
-#include <vector>
-using namespace std;
 
-bool ghiFileThietBi(const string& duongDan, const vector<ThietBi*>& ds) {
-    ofstream f(duongDan);
-    if (!f.is_open()) return false;
-    for (const ThietBi* tb : ds) {
-        if (tb != nullptr) tb->ghiFile(f);
+#include <fstream>
+#include <iomanip>
+#include <limits>
+#include <stdexcept>
+
+// tạo thiết bị đúng loại từ các cột, ném lỗi nếu dữ liệu sai
+static ThietBi* taoThietBi(const std::vector<std::string>& cot) {
+    double giaTri = doiSoThuc(cot[3]);
+    if (cot[0] == "BM") {
+        return new BoMach(cot[1], cot[2], giaTri, cot[6], doiSoNguyen(cot[7]));
     }
-    f.close();
-    return true;
+    if (cot[0] == "CB") {
+        return new CamBien(cot[1], cot[2], giaTri, cot[6], doiSoNguyen(cot[7]));
+    }
+    if (cot[0] == "MD") {
+        return new MayDo(cot[1], cot[2], giaTri, cot[6], doiSoThuc(cot[7]));
+    }
+    throw std::invalid_argument("Không có loại thiết bị này");
 }
 
-int docFileThietBi(const string& duongDan, vector<ThietBi*>& ds, int& soDongLoi) {
-    ifstream f(duongDan);
-    if (!f.is_open()) return -1;
+// ghi cả kho ra file, mỗi loại tự ghi theo hàm ghiFile() của nó (đa hình).
+// trả về false nếu không mở hoặc không ghi được file.
+bool QuanLyThietBi::ghiFile(const std::string& duongDan) const {
+    std::ofstream f(duongDan);
+    if (!f) {
+        return false;
+    }
+    // ghi đủ chữ số, nếu không 1234567 sẽ thành 1.23457e+06
+    f << std::setprecision(std::numeric_limits<double>::max_digits10);
+    for (const ThietBi* tb : ds_) {
+        tb->ghiFile(f);
+    }
+    f.close();
+    return !f.fail();
+}
 
+// đọc file và thêm thiết bị vào kho, thiết bị đang có trong kho được giữ nguyên.
+// trả về số thiết bị đã thêm, hoặc -1 nếu không mở được file.
+// dòng sai hoặc trùng mã thì bỏ qua và đếm vào soDongLoi.
+int QuanLyThietBi::docFile(const std::string& duongDan, int& soDongLoi) {
     soDongLoi = 0;
-    int soDoc = 0;
-    string line;
-    while (getline(f, line)) {
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        if (line.empty()) continue;
+    std::ifstream f(duongDan);
+    if (!f) {
+        return -1;
+    }
 
-        stringstream ss(line);
-        string loai, ma, ten, sGia, sTT, sLan, kieuDo, sSoLK, extra;
-        if (!getline(ss, loai, ';') || !getline(ss, ma, ';') || !getline(ss, ten, ';') ||
-            !getline(ss, sGia, ';') || !getline(ss, sTT, ';') || !getline(ss, sLan, ';') ||
-            !getline(ss, kieuDo, ';') || !getline(ss, sSoLK, ';')) {
-            // Cho phep dong hop le khong co ';' o cuoi
-            ss.clear();
+    int soDaThem = 0;
+    std::string dong;
+    while (std::getline(f, dong)) {
+        if (!dong.empty() && dong.back() == '\r') {
+            dong.pop_back();
         }
-        // Doc lai dung 8 cot
-        ss.clear();
-        ss.str(line);
-        if (!getline(ss, loai, ';') || !getline(ss, ma, ';') || !getline(ss, ten, ';') ||
-            !getline(ss, sGia, ';') || !getline(ss, sTT, ';') || !getline(ss, sLan, ';') ||
-            !getline(ss, kieuDo, ';') || !getline(ss, sSoLK)) {
-            soDongLoi++;
-            continue;
-        }
-        if (getline(ss, extra)) { // du cot
-            soDongLoi++;
+        if (dong.empty()) {
             continue;
         }
 
+        ThietBi* tb = nullptr;
+        bool thanhCong = false;
         try {
-            size_t idx = 0;
-            double gia = stod(sGia, &idx);
-            if (idx != sGia.size()) { soDongLoi++; continue; }
-
-            int tt = stoi(sTT, &idx);
-            if (idx != sTT.size() || tt < ThietBi::SanSang || tt > ThietBi::BaoTri) {
-                soDongLoi++;
-                continue;
+            std::vector<std::string> cot = tachCot(dong);
+            if (cot.size() == 8) {
+                int tinhTrang = doiSoNguyen(cot[4]);
+                int soLanMuon = doiSoNguyen(cot[5]);
+                tb = taoThietBi(cot);
+                thanhCong = tb->khoiPhuc(tinhTrang, soLanMuon) && themThietBi(tb);
             }
+        } catch (const std::exception&) {
+            // dữ liệu trong dòng sai, đếm vào soDongLoi ở dưới
+        }
 
-            int lan = stoi(sLan, &idx);
-            if (idx != sLan.size() || lan < 0) { soDongLoi++; continue; }
-
-            int soLK = stoi(sSoLK, &idx);
-            if (idx != sSoLK.size()) { soDongLoi++; continue; }
-
-            ThietBi* tb = nullptr;
-            if (loai == "CB") tb = new CamBien(ma, ten, gia, kieuDo, soLK);
-            if (tb == nullptr) {
-                soDongLoi++;
-                continue;
-            }
-
-            if (tt == ThietBi::DangMuon || tt == ThietBi::BaoTri) {
-                tb->guiBaoTri();
-            }
-            ds.push_back(tb);
-            soDoc++;
-        } catch (...) {
+        if (thanhCong) {
+            soDaThem++;
+        } else {
+            delete tb;
             soDongLoi++;
         }
     }
-    f.close();
-    return soDoc;
+    return soDaThem;
 }

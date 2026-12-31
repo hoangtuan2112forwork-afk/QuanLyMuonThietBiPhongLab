@@ -1,8 +1,8 @@
 #include "BaoCaoThongKe.h"
 
-#include "PhieuMuon.h"
-#include "QuanLyMuonTra.h"
-#include "QuanLyThietBi.h"
+#include "../MuonTra/PhieuMuon.h"
+#include "../QuanLy/QuanLyMuonTra.h"
+#include "../QuanLy/QuanLyThietBi.h"
 
 #include <ostream>
 

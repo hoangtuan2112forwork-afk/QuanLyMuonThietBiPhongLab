@@ -1,7 +1,7 @@
 #ifndef BAO_CAO_THONG_KE_H
 #define BAO_CAO_THONG_KE_H
 
-#include "ThietBi.h"
+#include "../ThietBi/ThietBi.h"
 
 #include <iosfwd>
 #include <map>

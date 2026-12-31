@@ -12,7 +12,8 @@
 MayDo::MayDo(const std::string& ma, const std::string& ten, double giaTri,
              const std::string& daiDo, double phiHieuChuan)
     : ThietBi(ma, ten, giaTri), daiDo_(daiDo), phiHieuChuan_(phiHieuChuan) {
-    if (!chuoiHopLe(daiDo_) || daiDo_.find_first_of("|\r\n") != std::string::npos
+    // dấu ; dùng để ngăn cách các cột trong file nên không được nằm trong dữ liệu
+    if (daiDo_.find_first_of(";\r\n") != std::string::npos
         || daiDo_.find_first_not_of(" \t") == std::string::npos) {
         throw std::invalid_argument("Dải đo không hợp lệ.");
     }
@@ -61,17 +62,22 @@ ThietBi* MayDo::nhanBan() const {
 }
 
 void MayDo::hienThi(std::ostream& os) const {
-    ThietBi::hienThi(os);
-    os << " | Dải đo: " << daiDo_
-       << " | Phí hiệu chuẩn: " << phiHieuChuan_ << " đồng";
+    // đổi tiền sang số nguyên để số lớn không bị in thành dạng 1.5e+06
+    os << loai() << " | " << getMa() << " | " << getTen()
+       << " | " << static_cast<long long>(getGiaTri()) << " đồng"
+       << " | " << tenTinhTrang()
+       << " | Dải đo: " << daiDo_
+       << " | Phí hiệu chuẩn: " << static_cast<long long>(phiHieuChuan_) << " đồng\n";
 }
 
 void MayDo::ghiFile(std::ostream& os) const {
-    // TV1 ghi các trường chung trước, sau đó TV3 nối hai trường của MayDo.
-    ThietBi::ghiFile(os);
-    std::ostringstream phi;
-    phi.imbue(std::locale::classic());
-    phi << std::setprecision(std::numeric_limits<double>::max_digits10)
-        << phiHieuChuan_;
-    os << '|' << daiDo_ << '|' << phi.str();
+    // Thứ tự cột giống CamBien và BoMach:
+    // MD;mã;tên;giá trị;tình trạng;số lần mượn;dải đo;phí hiệu chuẩn
+    std::ostringstream dong;
+    dong.imbue(std::locale::classic());
+    dong << std::setprecision(std::numeric_limits<double>::max_digits10)
+         << "MD;" << getMa() << ';' << getTen() << ';' << getGiaTri() << ';'
+         << static_cast<int>(getTinhTrang()) << ';' << getSoLanMuon() << ';'
+         << daiDo_ << ';' << phiHieuChuan_ << '\n';
+    os << dong.str();
 }

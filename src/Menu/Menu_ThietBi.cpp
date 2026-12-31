@@ -1,6 +1,9 @@
 #include "../ThietBi/BoMach.h"
 #include "../QuanLy/QuanLyThietBi.h"
+#include "../ThongKe/MayDo.h"
+#include "../TienIch/NhapLieu.h"
 #include "CamBien.h"
+#include "Menu.h"
 
 #include <iostream>
 #include <stdexcept>
@@ -8,51 +11,6 @@
 #include <vector>
 
 // file này chỉ nhập, in kết quả và gọi QuanLyThietBi; không xử lý nghiệp vụ ở đây.
-
-// in câu hỏi rồi đọc một dòng người dùng gõ
-static std::string nhapChuoi(const std::string& cauHoi) {
-    std::string dong;
-    std::cout << cauHoi;
-    std::getline(std::cin, dong);
-    return dong;
-}
-
-// nhập số thực, gõ sai thì hỏi lại. hết dữ liệu nhập thì trả về 0.
-static double nhapSoThuc(const std::string& cauHoi) {
-    while (std::cin) {
-        std::string dong = nhapChuoi(cauHoi);
-        try {
-            size_t soKyTuDaDoc = 0;
-            double so = std::stod(dong, &soKyTuDaDoc);
-            // phải đọc hết cả dòng, để "12abc" không bị hiểu thành 12
-            if (soKyTuDaDoc == dong.size()) {
-                return so;
-            }
-        } catch (const std::exception&) {
-            // dòng vừa nhập không phải là số, xuống dưới báo lỗi rồi hỏi lại
-        }
-        std::cout << "Phải nhập một số, mời nhập lại.\n";
-    }
-    return 0;
-}
-
-// nhập số nguyên, gõ sai thì hỏi lại. hết dữ liệu nhập thì trả về 0.
-static int nhapSoNguyen(const std::string& cauHoi) {
-    while (std::cin) {
-        std::string dong = nhapChuoi(cauHoi);
-        try {
-            size_t soKyTuDaDoc = 0;
-            int so = std::stoi(dong, &soKyTuDaDoc);
-            if (soKyTuDaDoc == dong.size()) {
-                return so;
-            }
-        } catch (const std::exception&) {
-            // dòng vừa nhập không phải là số, xuống dưới báo lỗi rồi hỏi lại
-        }
-        std::cout << "Phải nhập một số nguyên, mời nhập lại.\n";
-    }
-    return 0;
-}
 
 // in thông báo tùy theo việc vừa làm thành công hay thất bại
 static void inKetQua(bool thanhCong, const std::string& loiNhanThatBai) {
@@ -76,9 +34,8 @@ static void inDanhSach(const std::vector<const ThietBi*>& ds) {
 
 // hỏi thông tin rồi thêm một thiết bị mới vào kho
 static void themThietBiMoi(QuanLyThietBi& ql) {
-    // khi MayDo của TV3 dùng được thì thêm lựa chọn 3 ở đây
-    int loai = nhapSoNguyen("Loại (1. Bo mạch, 2. Cảm biến): ");
-    if (loai != 1 && loai != 2) {
+    int loai = nhapSoNguyen("Loại (1. Bo mạch, 2. Cảm biến, 3. Máy đo): ");
+    if (loai < 1 || loai > 3) {
         std::cout << "Không có loại này.\n";
         return;
     }
@@ -94,10 +51,14 @@ static void themThietBiMoi(QuanLyThietBi& ql) {
             std::string viDieuKhien = nhapChuoi("Vi điều khiển: ");
             int soChanIO = nhapSoNguyen("Số chân IO: ");
             tb = new BoMach(ma, ten, giaTri, viDieuKhien, soChanIO);
-        } else {
+        } else if (loai == 2) {
             std::string kieuDo = nhapChuoi("Kiểu đo: ");
             int soLinhKien = nhapSoNguyen("Số linh kiện: ");
             tb = new CamBien(ma, ten, giaTri, kieuDo, soLinhKien);
+        } else {
+            std::string daiDo = nhapChuoi("Dải đo: ");
+            double phiHieuChuan = nhapSoThuc("Phí hiệu chuẩn (đồng): ");
+            tb = new MayDo(ma, ten, giaTri, daiDo, phiHieuChuan);
         }
     } catch (const std::invalid_argument& loi) {
         std::cout << "Không tạo được thiết bị: " << loi.what() << "\n";
@@ -147,6 +108,17 @@ static void locTheoKhoangGia(const QuanLyThietBi& ql) {
     inDanhSach(ql.tim(tu, den));
 }
 
+// hỏi chiều sắp xếp, sắp xếp kho theo giá trị rồi in ra
+static void sapXepTheoGia(QuanLyThietBi& ql) {
+    int chon = nhapSoNguyen("Thứ tự (1. Tăng dần, 2. Giảm dần): ");
+    if (chon != 1 && chon != 2) {
+        std::cout << "Không có thứ tự này.\n";
+        return;
+    }
+    ql.sapXepTheoGiaTri(chon == 1);
+    ql.hienThiTatCa(std::cout);
+}
+
 // in các lựa chọn của menu
 static void inMenu() {
     std::cout << "\n--- Quản lý thiết bị ---\n"
@@ -159,6 +131,8 @@ static void inMenu() {
               << "7. Tìm theo tên\n"
               << "8. Lọc theo tình trạng\n"
               << "9. Lọc theo khoảng giá\n"
+              << "10. Sắp xếp theo giá trị\n"
+              << "11. Sắp xếp theo số lần mượn\n"
               << "0. Quay lại\n";
 }
 
@@ -202,6 +176,13 @@ void menuThietBi(QuanLyThietBi& ql) {
                 break;
             case 9:
                 locTheoKhoangGia(ql);
+                break;
+            case 10:
+                sapXepTheoGia(ql);
+                break;
+            case 11:
+                ql.sapXepTheoSoLanMuon();
+                ql.hienThiTatCa(std::cout);
                 break;
             default:
                 std::cout << "Không có lựa chọn này.\n";
